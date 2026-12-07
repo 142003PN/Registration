@@ -26,6 +26,7 @@ class CourseRegistrationController extends Controller
     {
         return view('registration.create', [
             'programs' => Programs::query()->orderBy('name')->get(),
+            'studyModes' => Students::STUDY_MODES,
         ]);
     }
 
@@ -42,6 +43,7 @@ class CourseRegistrationController extends Controller
             'middle_name' => ['nullable', 'string', 'max:15'],
             'last_name' => ['required', 'string', 'max:15'],
             'program_id' => ['required', 'integer', 'exists:programs,id'],
+            'study_mode' => ['required', 'string', Rule::in(Students::STUDY_MODES)],
             'course_ids' => ['required', 'array', 'min:1'],
             'course_ids.*' => [
                 'required', 'integer',
@@ -69,6 +71,7 @@ class CourseRegistrationController extends Controller
                 'middle_name' => $data['middle_name'] ?? null,
                 'last_name' => $data['last_name'],
                 'program_id' => $data['program_id'],
+                'study_mode' => $data['study_mode'],
             ]);
 
             foreach (array_unique($data['course_ids']) as $courseId) {

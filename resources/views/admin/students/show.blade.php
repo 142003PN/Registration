@@ -29,6 +29,10 @@
             <dt>Programme</dt>
             <dd>{{ $student->program->name }}</dd>
         </dl>
+        <dl class="detail">
+            <dt>Study mode</dt>
+            <dd>{{ $student->study_mode ?: 'Not provided' }}</dd>
+        </dl>
         <div class="actions">
             <a class="button" href="{{ route('admin.students.edit', $student) }}">Edit student</a>
             <a class="button button-secondary" href="{{ route('admin.students.index') }}">Back to students</a>

@@ -33,6 +33,7 @@
                         <th scope="col">Student Id</th>
                         <th scope="col">Student Name</th>
                         <th scope="col">Programme</th>
+                        <th scope="col">Study Mode</th>
                     </tr>
                 </thead>
                 <tbody id="{{ $tableId }}">
@@ -41,6 +42,7 @@
                             <td>{{ $student->id}}</td>
                             <td>{{ $student->first_name }} @if ($student->middle_name){{ $student->middle_name }} @endif{{ $student->last_name }}</td>
                             <td>{{ $student->program->name }}</td>
+                            <td>{{ $student->study_mode ?: 'Not provided' }}</td>
                         </tr>
                     @endforeach
                 </tbody>

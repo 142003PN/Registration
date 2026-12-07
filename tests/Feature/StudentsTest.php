@@ -39,6 +39,7 @@ class StudentsTest extends TestCase
             'middle_name' => 'Augusta',
             'last_name' => 'Byron',
             'program_id' => $program->id,
+            'study_mode' => 'full-time',
         ])->assertSessionHasNoErrors()
             ->assertSessionHas('success', 'Student created successfully.');
 
@@ -49,7 +50,8 @@ class StudentsTest extends TestCase
             ->assertSee('Ada')
             ->assertSee('Augusta')
             ->assertSee('Byron')
-            ->assertSee('Computer Science');
+            ->assertSee('Computer Science')
+            ->assertSee('full-time');
 
         $this->get(route('admin.students.edit', $student))->assertOk();
 
@@ -58,6 +60,7 @@ class StudentsTest extends TestCase
             'middle_name' => 'Ada',
             'last_name' => 'Byron',
             'program_id' => $otherProgram->id,
+            'study_mode' => 'part-time',
         ])->assertRedirect(route('admin.students.show', $student))
             ->assertSessionHasNoErrors();
 
@@ -67,6 +70,7 @@ class StudentsTest extends TestCase
             'middle_name' => 'Ada',
             'last_name' => 'Byron',
             'program_id' => $otherProgram->id,
+            'study_mode' => 'part-time',
         ]);
 
         $this->delete(route('admin.students.destroy', $student))
@@ -85,7 +89,7 @@ class StudentsTest extends TestCase
                 'program_id' => 999,
             ])
             ->assertRedirect(route('admin.students.create'))
-            ->assertSessionHasErrors(['first_name', 'last_name', 'program_id']);
+            ->assertSessionHasErrors(['first_name', 'last_name', 'program_id', 'study_mode']);
     }
 
     public function test_middle_name_is_optional(): void
@@ -97,6 +101,7 @@ class StudentsTest extends TestCase
             'first_name' => 'Ada',
             'last_name' => 'Byron',
             'program_id' => $program->id,
+            'study_mode' => 'ODL',
         ])->assertSessionHasNoErrors();
 
         $this->assertDatabaseHas('students', [
@@ -104,6 +109,7 @@ class StudentsTest extends TestCase
             'middle_name' => null,
             'last_name' => 'Byron',
             'program_id' => $program->id,
+            'study_mode' => 'ODL',
         ]);
     }
 
@@ -116,6 +122,7 @@ class StudentsTest extends TestCase
             'middle_name' => 'Augusta',
             'last_name' => 'Byron',
             'program_id' => $program->id,
+            'study_mode' => 'full-time',
         ]);
         Students::create([
             'first_name' => 'Grace',
@@ -135,16 +142,16 @@ class StudentsTest extends TestCase
             $worksheet = IOFactory::load($path)->getActiveSheet();
 
             $this->assertSame(
-                ['Student ID', 'First Name', 'Middle Name', 'Last Name', 'Programme'],
-                $worksheet->rangeToArray('A1:E1')[0]
+                ['Student ID', 'First Name', 'Middle Name', 'Last Name', 'Programme', 'Study Mode'],
+                $worksheet->rangeToArray('A1:F1')[0]
             );
             $this->assertSame(
-                ['Ada', 'Augusta', 'Byron', 'Computer Science'],
-                array_slice($worksheet->rangeToArray('A2:E2')[0], 1)
+                ['Ada', 'Augusta', 'Byron', 'Computer Science', 'full-time'],
+                array_slice($worksheet->rangeToArray('A2:F2')[0], 1)
             );
             $this->assertSame(
-                ['Grace', null, 'Hopper', 'Computer Science'],
-                array_slice($worksheet->rangeToArray('A3:E3')[0], 1)
+                ['Grace', null, 'Hopper', 'Computer Science', null],
+                array_slice($worksheet->rangeToArray('A3:F3')[0], 1)
             );
         } finally {
             unlink($path);
@@ -159,6 +166,7 @@ class StudentsTest extends TestCase
             'first_name' => 'Ada',
             'last_name' => 'Byron',
             'program_id' => $program->id,
+            'study_mode' => 'part-time',
         ]);
 
         $this->delete(route('admin.programs.destroy', $program))

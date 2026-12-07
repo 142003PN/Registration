@@ -6,6 +6,7 @@ use App\Models\Programs;
 use App\Models\Students;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -31,13 +32,13 @@ class StudentsController extends Controller
         $worksheet = $spreadsheet->getActiveSheet();
         $worksheet->setTitle('Registered Students');
         $worksheet->fromArray(
-            ['Student ID', 'First Name', 'Middle Name', 'Last Name', 'Programme'],
+            ['Student ID', 'First Name', 'Middle Name', 'Last Name', 'Programme', 'Study Mode'],
             null,
             'A1'
         );
-        $worksheet->getStyle('A1:E1')->getFont()->setBold(true);
+        $worksheet->getStyle('A1:F1')->getFont()->setBold(true);
         $worksheet->freezePane('A2');
-        $worksheet->setAutoFilter('A1:E1');
+        $worksheet->setAutoFilter('A1:F1');
 
         $row = 2;
         Students::query()
@@ -52,6 +53,7 @@ class StudentsController extends Controller
                         $student->middle_name ?? '',
                         $student->last_name,
                         $student->program->name,
+                        $student->study_mode ?? '',
                     ];
 
                     foreach ($values as $column => $value) {
@@ -66,7 +68,7 @@ class StudentsController extends Controller
                 }
             });
 
-        foreach (range('A', 'E') as $column) {
+        foreach (range('A', 'F') as $column) {
             $worksheet->getColumnDimension($column)->setAutoSize(true);
         }
 
@@ -82,7 +84,10 @@ class StudentsController extends Controller
     {
         $programs = Programs::query()->orderBy('name')->get();
 
-        return view('admin.students.create', compact('programs'));
+        return view('admin.students.create', [
+            'programs' => $programs,
+            'studyModes' => Students::STUDY_MODES,
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -105,7 +110,11 @@ class StudentsController extends Controller
     {
         $programs = Programs::query()->orderBy('name')->get();
 
-        return view('admin.students.edit', compact('student', 'programs'));
+        return view('admin.students.edit', [
+            'student' => $student,
+            'programs' => $programs,
+            'studyModes' => Students::STUDY_MODES,
+        ]);
     }
 
     public function update(Request $request, Students $student): RedirectResponse
@@ -133,6 +142,7 @@ class StudentsController extends Controller
             'middle_name' => ['nullable', 'string', 'max:15'],
             'last_name' => ['required', 'string', 'max:15'],
             'program_id' => ['required', 'integer', 'exists:programs,id'],
+            'study_mode' => ['required', 'string', Rule::in(Students::STUDY_MODES)],
         ];
     }
 }

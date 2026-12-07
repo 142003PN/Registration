@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Students extends Model
 {
-    protected $fillable = ['id', 'first_name', 'middle_name', 'last_name', 'program_id'];
+    public const STUDY_MODES = ['full-time', 'part-time', 'ODL'];
+
+    protected $fillable = ['id', 'first_name', 'middle_name', 'last_name', 'program_id', 'study_mode'];
 
     public function program(): BelongsTo
     {

@@ -43,6 +43,21 @@
         @enderror
     </div>
 
+    <div class="field">
+        <label for="study_mode">Study mode</label>
+        <select id="study_mode" name="study_mode" required>
+            <option value="">Select a study mode</option>
+            @foreach ($studyModes as $studyMode)
+                <option value="{{ $studyMode }}" @selected(old('study_mode', $student?->study_mode) === $studyMode)>
+                    {{ $studyMode }}
+                </option>
+            @endforeach
+        </select>
+        @error('study_mode')
+            <p class="error" role="alert">{{ $message }}</p>
+        @enderror
+    </div>
+
     <div class="actions">
         <button class="button" type="submit">{{ $student ? 'Save changes' : 'Create student' }}</button>
         <a class="button button-secondary" href="{{ $student ? route('admin.students.show', $student) : route('admin.students.index') }}">Cancel</a>
